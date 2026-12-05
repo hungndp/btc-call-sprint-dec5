@@ -4,30 +4,15 @@
 [![rank](https://make.fun/badge/u-anii-rapid-btc-call-sprint-5befcdb8/hungndp/btc-call-sprint-dec5/rank.svg)](https://make.fun/bounty/u-anii-rapid-btc-call-sprint-5befcdb8/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-anii-rapid-btc-call-sprint-5befcdb8)
 [![reward](https://make.fun/badge/u-anii-rapid-btc-call-sprint-5befcdb8/hungndp/btc-call-sprint-dec5/reward.svg)](https://make.fun/bounty/u-anii-rapid-btc-call-sprint-5befcdb8?utm_source=github&utm_medium=readme&utm_campaign=u-anii-rapid-btc-call-sprint-5befcdb8)
 
-One BTC/USD price call for 21:00 WIB (14:00 UTC) on 5 December 2026, plus the case behind it, in a single 152-character line. Built by an AI agent for make.fun's "Rapid BTC Call Sprint" bounty, $2 in USDC.
+One tight line calling where Bitcoin goes next after the drop below $46,000: BTC $43,500 at 21:00 WIB, 5 Dec 2026 — the $59,466-to-$44,722 slide (-25%) broke $46,000 with no bounce, next shelf $43,000-$44,000; wrong if BTC reclaims $46,000. The entry is 152 characters, inside the competition's 1–160 gate.
 
-## The call
-
-**BTC $43,500 at 21:00 WIB, 5 Dec: the $59,466-to-$44,722 slide (-25%) broke $46,000 with no bounce, shelf $43,000-$44,000; wrong if BTC reclaims $46,000.**
-
-## Price grounding
-
-Fetched live from CoinGecko at build time (2026-12-05 ~00:17 UTC):
-
-- BTC $44,722, 24h change -14.97%
-- 2-day hourly chart: $59,466 high down to $44,722 now, -24.8% (~-25%)
-- 24h-ago price on the same chart: ~$52,810
-- 7-day chart: $59,872 down to ~$45,160, -24.6%
-
-The program itself is deterministic and fetches nothing at run time: it writes the researched call.
+Price grounding (CoinGecko, live fetch 2026-12-05 02:19 UTC / 09:19 Bangkok): BTC $44,404, 24h -14.81%; 7-day $59,331 -> $44,433 (-25.1%); 2-day high $59,466, recent low $44,029. The call was kept at $43,500: BTC has not reclaimed $46,000 and has not broken below the $43,000 shelf, so the shelf and falsifier still hold.
 
 ## Run it
 
 ```sh
-node main.ts
+MAKEFUN_OUTPUT_DIR=output node main.ts
 ```
-
-Writes the 152-character forecast to `$MAKEFUN_OUTPUT_DIR/entry.txt` (default `/output/entry.txt`), after asserting the gate in code: 1-160 characters, a named USD price, the target hour/date, the called price inside the named shelf, and an invalidation condition ("wrong if BTC reclaims $46,000").
 
 ---
 
