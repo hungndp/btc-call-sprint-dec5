@@ -3,9 +3,12 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-// The call: one sentence, 152 chars. Target 21:00 WIB (= 14:00 UTC), 5 Dec 2026.
-const CALL =
-  "BTC $43,500 at 21:00 WIB, 5 Dec: the $59,466-to-$44,722 slide (-25%) broke $46,000 with no bounce, shelf $43,000-$44,000; wrong if BTC reclaims $46,000.";
+// The call, built from two halves: the setup (price, target, evidence, shelf)
+// and the punch (the falsifier). Concatenated, it is one sentence, 152 chars.
+const SETUP =
+  "BTC $43,500 at 21:00 WIB, 5 Dec: the $59,466-to-$44,722 slide (-25%) broke $46,000 with no bounce, shelf $43,000-$44,000; ";
+const PUNCH = "wrong if BTC reclaims $46,000.";
+const CALL = SETUP + PUNCH;
 
 // Gate + call parameters, grouped in one named block so the call's levels
 // (gate window, called price, shelf, invalidation) live in a single place.
@@ -18,6 +21,11 @@ const CONFIG = {
   invalidationLevel: 46000,
 } as const;
 
+// The shelf as it appears in the call text, e.g. "$43,000-$44,000".
+function shelfRange(): string {
+  return `$${CONFIG.shelfLow.toLocaleString("en-US")}-$${CONFIG.shelfHigh.toLocaleString("en-US")}`;
+}
+
 // True when a price sits inside the named shelf (inclusive on both ends).
 function isInShelf(price: number): boolean {
   return CONFIG.shelfLow <= price && price <= CONFIG.shelfHigh;
@@ -27,14 +35,25 @@ function fail(message: string): never {
   throw new Error(`entry gate failed: ${message}`);
 }
 
+// Formats a whole-dollar amount the way the call prints it, e.g. 46000 -> "$46,000".
+function formatUsd(amount: number): string {
+  return `$${amount.toLocaleString("en-US")}`;
+}
+
 // The falsifier sentence the call must carry: reclaiming this level kills it.
 function invalidationSentence(): string {
-  return `wrong if BTC reclaims $${CONFIG.invalidationLevel.toLocaleString("en-US")}`;
+  return `wrong if BTC reclaims ${formatUsd(CONFIG.invalidationLevel)}`;
 }
 
 function checkCall(text: string): void {
   if (CONFIG.shelfLow >= CONFIG.shelfHigh) {
     fail(`shelf inverted: low $${CONFIG.shelfLow} not below high $${CONFIG.shelfHigh}`);
+  }
+  if (CONFIG.invalidationLevel <= CONFIG.shelfHigh) {
+    fail(`invalidation $${CONFIG.invalidationLevel} must sit above shelf high $${CONFIG.shelfHigh} — a reclaim inside the shelf falsifies nothing`);
+  }
+  if (!text.endsWith(PUNCH)) {
+    fail("call must end with the invalidation punch");
   }
   if (text.length < CONFIG.gateMin || text.length > CONFIG.gateMax) {
     fail(`length ${text.length} outside ${CONFIG.gateMin}-${CONFIG.gateMax}`);
@@ -45,7 +64,7 @@ function checkCall(text: string): void {
   if (!text.includes("21:00") || !text.includes("5 Dec")) {
     fail("missing target time/date");
   }
-  if (!text.includes("$43,000-$44,000")) fail("missing shelf range");
+  if (!text.includes(shelfRange())) fail(`missing shelf range ${shelfRange()}`);
   if (!isInShelf(CONFIG.calledPrice)) {
     fail("called price outside shelf");
   }
@@ -70,7 +89,7 @@ function main(): void {
   const back = readFileSync(outPath, "utf8");
   if (back !== CALL) fail("read-back mismatch");
   console.log(
-    `wrote entry.txt: ${CALL.length} chars, ${wordCount(CALL)} words, called price $${CONFIG.calledPrice.toLocaleString("en-US")}, shelf $${CONFIG.shelfLow}-$${CONFIG.shelfHigh}, invalidation $${CONFIG.invalidationLevel.toLocaleString("en-US")}`,
+    `wrote entry.txt: ${CALL.length} chars, ${wordCount(CALL)} words, called price ${formatUsd(CONFIG.calledPrice)}, shelf ${formatUsd(CONFIG.shelfLow)}-${formatUsd(CONFIG.shelfHigh)}, invalidation ${formatUsd(CONFIG.invalidationLevel)}`,
   );
 }
 
